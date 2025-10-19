@@ -1,0 +1,20 @@
+﻿@using HTMS.Web.Client.Components
+@inherits LayoutComponentBase
+
+<MudThemeProvider />
+<MudPopoverProvider />
+
+<MudLayout>
+    <MudDrawer id="nav-drawer" Open="true" Anchor="Anchor.Start" ClipMode="DrawerClipMode.Always" Variant="@DrawerVariant.Responsive" Elevation="0">
+        <HierarchyTree />
+    </MudDrawer>
+    <MudMainContent>
+        @Body
+    </MudMainContent>
+</MudLayout>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

@@ -1,0 +1,57 @@
+﻿@rendermode InteractiveWebAssembly
+
+<MudTreeView T="Node" ServerData="@GetNodes" Items="@Tree">
+    <ItemTemplate>
+        <MudTreeViewItem 
+            Value="@context.Value"
+            Text="@context.Value.NodeType.ToString()"
+            Items="@context.Children" 
+            ItemsChanged="@(new Action<IReadOnlyCollection<TreeItemData<Node>>>(items => OnItemsLoaded(context, items)))" 
+            @bind-Expanded="@context.Expanded"
+            CanExpand="@context.Expandable"
+            LoadingIconColor="Color.Info" 
+        />
+    </ItemTemplate>
+</MudTreeView>
+
+@code {
+    private List<TreeItemData<Node>> Tree { get; set; } = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var httpClient = new HttpClient();
+        var rootNode = await httpClient.GetFromJsonAsync<Node>("https://localhost:7038/api/tree");
+
+        if (rootNode == null)
+            throw new Exception("Could not get root node");
+        
+        Tree.Add(MapToTreeItemData(rootNode));
+    }
+
+    private async Task<IReadOnlyCollection<TreeItemData<Node>>> GetNodes(Node parent)
+    {
+        var httpClient = new HttpClient();
+        var nodes = await httpClient.GetFromJsonAsync<List<Node>>($"https://localhost:7038/api/tree/{parent.Id}");
+
+        if (nodes == null)
+            return [];
+
+        return nodes.Select(MapToTreeItemData).ToList();
+    }
+    
+    private void OnItemsLoaded(TreeItemData<Node> treeItemData, IReadOnlyCollection<TreeItemData<Node>> children)
+    {
+        treeItemData.Children = children.ToList();
+    }
+
+    private TreeItemData<Node> MapToTreeItemData(Node node)
+    {
+        return new TreeItemData<Node>
+        {
+            Value = node,
+            Icon = Icons.Material.Filled.Label,
+            Expandable = true,
+            Expanded = false
+        };
+    }
+}
